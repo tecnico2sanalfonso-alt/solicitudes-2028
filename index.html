@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>/* El enlace antiguo is.gd/sanalfonso2028 apunta a …/solicitudes-2028/index.html: quien llegue por ahí va a la entrada de San Alfonso. La app se abre desde /solicitudes-2028/ */if(/\/index\.html$/.test(location.pathname))location.replace("/");</script>
+<script>/* Enlace antiguo is.gd/sanalfonso2028 (…/solicitudes-2028/index.html): página de error. Sin socio identificado: a la entrada de San Alfonso */(function(){if(/\/index\.html$/.test(location.pathname)){location.replace("/enlace-no-valido.html");return;}var o=null;try{o=JSON.parse(localStorage.getItem("sa-socio")||"null");}catch(e){}if(!o||!o.dni)location.replace("/");})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script>/* captura temprana del permiso de instalación del navegador */window.__bip=null;addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e;try{document.dispatchEvent(new Event("sa-bip"));}catch(x){}});addEventListener("appinstalled",function(){window.__bip=null;});
@@ -1509,5 +1509,19 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); });
 </script>
 <!-- ============ FIN ASISTENTE ============ -->
 
+<script>
+/* Cooperativa y DNI elegidos en la entrada de San Alfonso: se marcan y se busca al socio */
+(function(){
+  var o=null; try{ o=JSON.parse(localStorage.getItem("sa-socio")||"null"); }catch(e){}
+  if(!o||!o.dni) return;
+  var ent={"San Alfonso":"San Alfonso","Cofru":"COFRU","Agroal":"AGROAL"}[o.coop];
+  function va(){ try{ var b=document.querySelector('.lg[data-e="'+ent+'"]'), i=document.getElementById('dni');
+      if(i&&!i.value) i.value=o.dni;
+      if(b&&!b.classList.contains('on')) b.click();
+      setTimeout(function(){ if(typeof S!=="undefined"&&S.dni===o.dni&&S.socio) return; if(typeof buscar==="function") buscar(); },350);
+    }catch(e){} }
+  if(document.readyState==="complete") setTimeout(va,50); else addEventListener("load",function(){ setTimeout(va,50); });
+})();
+</script>
 </body>
 </html>
