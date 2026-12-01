@@ -758,7 +758,7 @@ async function buscar(){
   try{ s=await srv('getSocio',d); }
   catch(err){ m.innerHTML='<div class="msg err">No se ha podido consultar el registro. Compruebe la conexión e inténtelo de nuevo.</div>'; return; }
   finally{ $('#bDni').disabled=false; $('#bDni').textContent='Buscar'; }
-  if(!s){ m.innerHTML='<div class="msg err">No encontramos ese DNI/NIF entre los socios con fincas registradas. Compruébelo o contacte con la oficina de la cooperativa.</div>'; $('#s1b').classList.add('hidden'); return; }
+  if(!s){ m.innerHTML='<div class="msg err">No encontramos ese DNI/NIF entre los socios con fincas registradas. Compruébelo o llame a Miguel Traver (663 816 140).</div>'; $('#s1b').classList.add('hidden'); return; }
   if(S.dni!==d){ S.lines=[]; S.cur=null; S.ext={on:'0',it:{},obs:''}; S.socio=s; fillFilters(); }
   S.dni=d; S.socio=s; S.usados=s.usados||{}; S.sols=null; $('#delBox').classList.add('hidden'); m.innerHTML='';
   $('#nom').textContent=s.n; $('#ncod').textContent=s.c; $('#nrec').textContent=s.f.length;
@@ -1316,7 +1316,7 @@ $('#pdf').onclick=async()=>{
     $$('#steps li').forEach(li=>li.classList.remove('go'));
     S.step=4; ['s0','s1','s2','s3'].forEach(id=>$('#'+id).classList.add('hidden')); $('#s4').classList.remove('hidden'); window.scrollTo({top:0});
   }catch(err){
-    m.innerHTML = /DUPLICADO/.test(String(err&&err.message)) ? `<div class="msg err">No se puede enviar: ${esc(String(err.message).replace(/^.*DUPLICADO:\s*/,''))} Cada recinto solo puede solicitarse una vez por actuación en el mismo año natural.</div>` : '<div class="msg err">No se ha podido enviar la solicitud. Compruebe la conexión e inténtelo de nuevo. Si el problema continúa, contacte con la oficina.</div>';
+    m.innerHTML = /DUPLICADO/.test(String(err&&err.message)) ? `<div class="msg err">No se puede enviar: ${esc(String(err.message).replace(/^.*DUPLICADO:\s*/,''))} Cada recinto solo puede solicitarse una vez por actuación en el mismo año natural.</div>` : '<div class="msg err">No se ha podido enviar la solicitud. Compruebe la conexión e inténtelo de nuevo. Si el problema continúa, llame a Miguel Traver (663 816 140).</div>';
     b.disabled=false; b.textContent='Finalizar y enviar solicitud';
   } finally { S.enviando=false; }
 };
@@ -1420,6 +1420,7 @@ document.querySelectorAll('[data-face]').forEach((el,i)=>el.innerHTML=FACE('f'+i
 
 const nrm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const FAQ = [
+ {q:'¿A quién llamo si tengo un problema?', k:['llamar','telefono','teléfono','contacto','ayuda','problema','miguel','hablar'], a:'A <b>Miguel Traver</b>, en el <a href="tel:663816140">663 816 140</a>. Es el contacto para todo lo de la solicitud.'},
  {q:'¿Qué necesito para hacer la solicitud?', k:['necesito','necesario','documentacion','documentos','empezar','como hago','pasos','requisitos'],
   a:'Solo necesita su <b>DNI/NIF</b>. Con él se cargan sus datos de socio y sus fincas registradas. Si va a transformar solo una parte de un recinto, tenga a mano un <b>croquis</b> (foto o PDF) marcando esa zona.'},
  {q:'¿Hasta cuándo puedo presentar la solicitud?', k:['plazo','hasta cuando','fecha','cuando','limite','cierra','termina','ultimo dia','mayo'],
@@ -1461,13 +1462,13 @@ const FAQ = [
  {q:'Mis datos de contacto no son correctos', k:['telefono','correo','email','domicilio','direccion','datos mal','incorrecto','cambiar datos','editar'],
   a:'Pulse <b>Editar</b> junto al dato, corríjalo y continúe. La oficina recibirá el aviso para actualizarlo en su ficha.'},
  {q:'No aparece una de mis fincas', k:['no aparece','falta','finca','recinto','no sale','superficie 0','no esta'],
-  a:'La lista muestra las fincas que constan a su nombre en el registro de la cooperativa. Si falta alguna o la superficie no es correcta, contacte con la oficina de su cooperativa para revisarlo.'},
+  a:'La lista muestra las fincas que constan a su nombre en el registro de la cooperativa. Si falta alguna o la superficie no es correcta, llame a Miguel Traver (663 816 140) para revisarlo.'},
  {q:'¿Recibiré una copia de la solicitud?', k:['copia','pdf','justificante','recibir','descargar','imprimir','comprobante'],
   a:'Sí. Al finalizar puede <b>descargar el PDF</b> y además recibirá una copia en el correo electrónico que haya indicado (es obligatorio).'},
  {q:'¿Qué pasa si después desisto?', k:['desisto','desistir','renuncio','cancelar','anular','echarme atras','ya no quiero'],
   a:'Se le facturarán los pagos a cuenta que la cooperativa haya tenido que hacer (trabajos, materiales, derechos de variedades, material vegetal…) y un <b>2 %</b> del valor de la acción en concepto de gastos de gestión.'},
  {q:'¿Puedo modificar la solicitud después?', k:['modificar','cambiar solicitud','corregir','error','me he equivocado','rectificar'],
-  a:'Antes de finalizar puede volver atrás en cualquier paso. Si ya la ha enviado, haga una nueva eligiendo «Modificación de la solicitud inicial» como tipo de solicitud, o contacte con la oficina.'},
+  a:'Antes de finalizar puede volver atrás en cualquier paso. Si ya la ha enviado, haga una nueva eligiendo «Modificación de la solicitud inicial» como tipo de solicitud, o llame a Miguel Traver (663 816 140).'},
  {q:'¿Puedo tener la app en el móvil?', k:['instalar','icono','pantalla de inicio','movil','aplicacion','app','acceso directo','escritorio'],
   a:'Sí. Pulse <b>Instalar la app</b> (arriba a la derecha). En iPhone: botón <b>Compartir</b> → <b>Añadir a pantalla de inicio</b>. En Android: menú ⋮ → <b>Instalar aplicación</b>. Aparecerá el logo de San Alfonso como icono.'},
  {q:'¿Cómo se tratan mis datos?', k:['privacidad','datos personales','proteccion de datos','rgpd','seguridad'],
@@ -1489,7 +1490,7 @@ function ask(text){
   const r=best(text);
   setTimeout(()=>{
     if(r.length){ add(r[0].a,'b'); const more=r.slice(1,3).map(f=>f.q); if(more.length){ add('Quizá también le interese:','b'); sugs(more); } }
-    else { add('No tengo una respuesta para esa pregunta. Pruebe con alguna de estas o contacte con la oficina de su cooperativa:','b'); sugs(START.slice(0,4)); }
+    else { add('No tengo una respuesta para esa pregunta. Pruebe con alguna de estas o llame a Miguel Traver (663 816 140):','b'); sugs(START.slice(0,4)); }
   },250);
 }
 let started=false;
