@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>/* captura temprana del permiso de instalación del navegador */window.__bip=null;addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e;try{document.dispatchEvent(new Event("sa-bip"));}catch(x){}});addEventListener("appinstalled",function(){window.__bip=null;});
+/* Android: dentro de WhatsApp, Facebook, Instagram… se abre en Chrome, que sí permite instalar */window.__saIntent=function(u){var ua=navigator.userAgent;if(!/Android/i.test(ua)||!/; wv\)|FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\//i.test(ua))return false;var x=new URL(u||"/?instalar=1",location.href);location.href="intent://"+x.host+x.pathname+x.search+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(x.href)+";end";return true;};</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -1345,7 +1347,7 @@ window.addEventListener('beforeunload',e=>{ if(!S.enviada && (S.lines.length || 
       :'<p>En Android (Chrome) o en el ordenador:</p><ol><li>Abra el menú del navegador (los tres puntos ⋮).</li><li>Elija <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>.</li><li>Confirme con <b>Instalar</b>.</li></ol>'}<p>Aparecerá el logo de San Alfonso como icono: púlselo para entrar en la app.</p><button type="button" class="btn pri sm">Entendido</button></div>`;
     d.onclick=e=>{ if(e.target===d||e.target.tagName==='BUTTON') d.remove(); }; document.body.appendChild(d);
   }
-  b.onclick=async()=>{ if(ev){ ev.prompt(); const r=await ev.userChoice; if(r.outcome==='accepted') b.classList.add('hidden'); ev=null; } else location.href='/?instalar=1'; };
+  b.onclick=async()=>{ ev=ev||window.__bip; if(ev){ const e2=ev; ev=null; window.__bip=null; e2.prompt(); const r=await e2.userChoice; if(r.outcome==='accepted') b.classList.add('hidden'); } else if(!(window.__saIntent&&window.__saIntent('/?instalar=1'))) location.href='/?instalar=1'; };
 }
 step(0);
 </script>
