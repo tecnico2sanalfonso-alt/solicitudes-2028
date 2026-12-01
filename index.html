@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#1f5a43">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1288,7 +1288,7 @@ window.addEventListener('beforeunload',e=>{ if(!S.enviada && (S.lines.length || 
       :'<p>En Android (Chrome) o en el ordenador:</p><ol><li>Abra el menú del navegador (los tres puntos ⋮).</li><li>Elija <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>.</li><li>Confirme con <b>Instalar</b>.</li></ol>'}<p>Aparecerá el logo de San Alfonso como icono: púlselo para entrar en la app.</p><button type="button" class="btn pri sm">Entendido</button></div>`;
     d.onclick=e=>{ if(e.target===d||e.target.tagName==='BUTTON') d.remove(); }; document.body.appendChild(d);
   }
-  b.onclick=async()=>{ if(ev){ ev.prompt(); const r=await ev.userChoice; if(r.outcome==='accepted') b.classList.add('hidden'); ev=null; } else ayuda(); };
+  b.onclick=async()=>{ if(ev){ ev.prompt(); const r=await ev.userChoice; if(r.outcome==='accepted') b.classList.add('hidden'); ev=null; } else location.href='/?instalar=1'; };
 }
 step(0);
 </script>
