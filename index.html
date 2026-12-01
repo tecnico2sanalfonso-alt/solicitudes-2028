@@ -1334,7 +1334,7 @@ $('#nueva').onclick=()=>{ window.location.reload(); };
 window.addEventListener('beforeunload',e=>{ if(!S.enviada && (S.lines.length || S.cur)){ e.preventDefault(); e.returnValue=''; } });
 /* ---------- instalación como app (icono en el móvil) ---------- */
 {
-  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const standalone = matchMedia('(display-mode: standalone), (display-mode: minimal-ui), (display-mode: fullscreen), (display-mode: window-controls-overlay)').matches || navigator.standalone;
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   let ev=null; const b=$('#instBtn');
   if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
