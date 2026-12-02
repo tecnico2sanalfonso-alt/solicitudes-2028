@@ -398,6 +398,31 @@ header.top .sa-tit p{margin:3px 0 0;font-size:12.5px;color:var(--sa-muted);white
 #bInst.sa-inst,#instBtn.sa-inst{background:var(--sa-orange);margin:0;flex:none}
 #bInst.sa-inst:hover,#instBtn.sa-inst:hover{background:var(--sa-orange-2)}
 
+
+/* v2 · fecha fija, elementos especiales, mano de obra, medidas */
+input.fija{background:#f1f3f2!important;color:#17201b;font-weight:600;cursor:not-allowed}
+.extbox{border:2px solid var(--orange,#d9681a)!important;border-radius:8px!important;overflow:hidden}
+.exthd{background:#fff6ee;align-items:center!important}
+.ext-ic{flex:none;width:36px;height:36px;border-radius:50%;background:var(--orange,#d9681a);color:#fff;display:grid;place-items:center;font-weight:900;font-size:19px}
+.ext-tx{flex:1;min-width:240px}
+.ext-tx h3{margin:0 0 3px;font-size:17px;color:#8a3d0b}
+#extSeg button{padding:10px 16px;font-size:14px;font-weight:600}
+.obs3{margin:0 0 16px}
+.obs3 textarea{width:100%;min-height:58px}
+.seg.falta{border:2px solid #b3261e!important;background:#fdf0ef}
+.seg.falta button{background:#fdf0ef}
+.lab-falta{color:#b3261e!important}
+.mo-falta{margin-top:6px;color:#b3261e;font-weight:700;font-size:13.5px}
+.mar-doc{grid-column:2 / -1;margin:2px 0 2px;padding:7px 10px;border-radius:4px;background:#fff;border:1px solid #f1c29b;font-size:13.5px;color:#5a2a06}
+.mar-doc b{color:#8a3d0b}
+.docma{margin:16px 0 0;padding:12px 16px;border:2px solid var(--green,#1f5a43);border-radius:6px;background:#edf5f0}
+.docma h4{margin:0 0 6px;color:var(--green,#1f5a43);font-size:15px}
+.docma ul{margin:0;padding-left:18px}.docma li{margin:3px 0;font-size:14px}
+.btn.sec{background:#fff;border:1px solid var(--green,#1f5a43);color:var(--green,#1f5a43)}
+.btn.sec:hover{background:#edf5f0}
+.cfgbox .actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cfgbox .actions .btn{margin:0!important}
+@media (max-width:640px){ .cfgbox .actions{flex-wrap:wrap} .cfgbox .actions .btn{flex:1 1 100%} }
 </style>
 </head>
 <body>
@@ -468,7 +493,7 @@ header.top .sa-tit p{margin:3px 0 0;font-size:12.5px;color:var(--sa-muted);white
       <div class="grid2" style="margin-top:14px">
         <div><label class="f" for="tipo">Tipo de solicitud</label>
           <select id="tipo"><option>Solicitud inicial</option><option>Modificación de la solicitud inicial</option><option>Desistimiento</option></select></div>
-        <div><label class="f" for="fecha">Fecha</label><input id="fecha" type="date"></div>
+        <div><label class="f" for="fecha">Fecha de la solicitud</label><input id="fecha" type="text" readonly tabindex="-1" aria-readonly="true" class="fija"><span class="edh">Es la fecha de hoy, día en que se tramita. No se puede cambiar.</span></div>
       </div>
       <div class="actions"><button class="btn ghost" id="back0">Volver</button><button class="btn pri hidden" id="go2">Continuar</button></div>
     </div>
@@ -483,6 +508,9 @@ header.top .sa-tit p{margin:3px 0 0;font-size:12.5px;color:var(--sa-muted);white
     <div class="delbar uo"><span>¿Necesita eliminar una solicitud que ya ha enviado?</span><button type="button" class="btn ghost sm" id="delBtn">Eliminar solicitud</button></div>
     <div id="delBox" class="delbox hidden uo"></div>
     <div class="mes mo">La actuación está prevista para el <b>mes siguiente a la tramitación</b> de la solicitud: <b class="mesPrev"></b>.</div>
+    <div class="obsbox obs3"><label class="f" for="obsF">Observaciones de la solicitud</label>
+      <textarea id="obsF" rows="2" maxlength="1500" placeholder="Lo que quiera que sepan los técnicos: accesos, plazos, dudas, cualquier detalle de las fincas…"></textarea>
+      <p class="note" style="margin:4px 0 0">Aparecerá en el resumen final y en el PDF de la solicitud.</p></div>
     <div class="added hidden" id="chipsHd"><div class="ah"><span>Fincas incluidas en la solicitud</span><span id="addedTot"></span></div><div id="chips"></div></div>
 
     <div class="search">
@@ -576,16 +604,19 @@ header.top .sa-tit p{margin:3px 0 0;font-size:12.5px;color:var(--sa-muted);white
       <div id="lineErr" class="warn"></div>
       <div class="actions">
         <button class="btn ghost" id="cancelF">Cancelar selección</button>
-        <button class="btn pri" id="saveF">Guardar y añadir otra finca</button>
+        <span style="flex:1"></span>
+        <button class="btn sec" id="saveF">Guardar y añadir más fincas</button>
+        <button class="btn pri" id="saveEnd">Guardar y terminar →</button>
       </div>
       </div>
     </div>
 
     <div class="extbox uo" id="extBox">
       <div class="exthd">
-        <div><h3 style="margin:0 0 2px">¿Hay algo fuera de lo normal en las fincas a transformar?</h3>
-        <p class="note" style="margin:0">Por ejemplo: muros o bancales, cabezal de riego, nivelaciones, tuberías de conducción…</p></div>
-        <div class="seg2" id="extSeg"><button type="button" data-v="0" class="on">No</button><button type="button" data-v="1">Sí</button></div>
+        <div class="ext-ic" aria-hidden="true">!</div>
+        <div class="ext-tx"><h3>¿Necesitan las fincas alguna obra o elemento especial?</h3>
+        <p class="note" style="margin:0">Muros o bancales, cabezal de riego, nivelación del terreno, tuberías de conducción, pozos o bombas… Márquelo para que los técnicos lo valoren en el presupuesto.</p></div>
+        <div class="seg2" id="extSeg"><button type="button" data-v="0" class="on">No, nada especial</button><button type="button" data-v="1">Sí, hay que valorarlo</button></div>
       </div>
       <div id="extBody" class="hidden">
         <div class="exthead"><span></span><span>Elemento</span><span>Cantidad</span><span>Finca</span><span style="text-align:right">Importe</span></div>
@@ -699,15 +730,15 @@ const CFG = {
   ],
   // Medidas medioambientales (A.i · Mejora o mantenimiento de la calidad del suelo)
   medidas: [
-    {k:'Ai2',   c:'A.i.2',  t:'Cubiertas inertes en cultivos leñosos'},
-    {k:'Ai4',   c:'A.i.4',  t:'Abonado en verde'},
-    {k:'Ai6',   c:'A.i.6',  t:'Cubiertas vegetales espontáneas o sembradas'},
-    {k:'Ai7',   c:'A.i.7',  t:'Siega e incorporación al terreno de cubiertas vegetales espontáneas'},
-    {k:'Ai8',   c:'A.i.8',  t:'Polímeros y mejorantes del suelo'},
-    {k:'Ai9',   c:'A.i.9',  t:'Ácidos húmicos y fúlvicos'},
-    {k:'Ai10a', c:'A.i.10', t:'Abonos orgánicos'},
-    {k:'Ai10b', c:'A.i.10', t:'Bioestimulantes sin microorganismos'},
-    {k:'Ai10c', c:'A.i.10', t:'Bioestimulantes con microorganismos'}
+    {k:'Ai2',   c:'A.i.2',  t:'Cubiertas inertes en cultivos leñosos', d:'No necesita documentación.'},
+    {k:'Ai4',   c:'A.i.4',  t:'Abonado en verde', d:'Facturas.'},
+    {k:'Ai6',   c:'A.i.6',  t:'Cubiertas vegetales sembradas', d:'Fotos geolocalizadas hechas con la app NoteCam.'},
+    {k:'Ai7',   c:'A.i.7',  t:'Siega e incorporación al terreno de cubiertas vegetales espontáneas', d:'Fotos geolocalizadas antes y después de la siega, hechas con la app NoteCam.'},
+    {k:'Ai8',   c:'A.i.8',  t:'Polímeros y mejorantes del suelo', d:'Factura, fecha de aplicación y ficha técnica del producto.'},
+    {k:'Ai9',   c:'A.i.9',  t:'Ácidos húmicos y fúlvicos', d:'Factura, fecha de aplicación y ficha técnica del producto.'},
+    {k:'Ai10a', c:'A.i.10', t:'Abonos orgánicos', d:'Factura, fecha de aplicación y ficha técnica del producto.'},
+    {k:'Ai10b', c:'A.i.10', t:'Bioestimulantes sin microorganismos', d:'Factura, fecha de aplicación y ficha técnica del producto.'},
+    {k:'Ai10c', c:'A.i.10', t:'Bioestimulantes con microorganismos', d:'Factura, fecha de aplicación y ficha técnica del producto.'}
   ],
   licencias: { "Leanri": {base:"arbol", p:40}, "Tango": {base:"m2", p:2.8} }
 };
@@ -734,7 +765,7 @@ const S = { dni:null, socio:null, lines:[], cur:null };
 
 /* ---------- pasos ---------- */
 function canGo(n){ if(S.enviada) return n===4; if(n>=2 && contactoErr()) return false; return n===0 || (n===1 && !!S.entidad) || (n===2 && !!S.entidad && !!S.socio) || (n===3 && !!S.socio && S.lines.length>0); }
-function step(n){
+function step(n){ $('#fecha').value=hoyES();
   if(!canGo(n)) return;
   if(n===2){ renderList(); renderChips(); }
   if(n===3){ if(S.cur && (S.cur.on.acond||S.cur.on.riego||S.cur.on.mat)){ if(!commitLine()) return; } else if(S.cur) closeCfg(); if(!S.lines.length) return; renderRes(); }
@@ -785,7 +816,9 @@ $$('[data-ed]').forEach(b=>b.onclick=()=>{ const i=$('#'+b.dataset.ed); i.readOn
 const contactoCambiado = () => ['tel','mail','dom'].filter(id=>{const i=$('#'+id); return i.value.trim()!==(i.dataset.orig||'');}).map(id=>({tel:'teléfono',mail:'correo',dom:'domicilio'})[id]);
 $('#bDni').onclick=buscar;
 $('#dni').addEventListener('keydown',e=>{ if(e.key==='Enter') buscar(); });
-$('#fecha').valueAsDate=new Date();
+const hoyISO=()=>{ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const hoyES=()=>new Date().toLocaleDateString('es-ES');
+$('#fecha').value=hoyES();
 const entidad = () => S.entidad || '';
 function contactoErr(){
   const t=$('#tel').value.replace(/[\s.\-]/g,'').replace(/^(\+34|0034)/,''), m=$('#mail').value.trim();
@@ -897,7 +930,10 @@ $('#goUnica').onclick=()=>irVia('unica');
 $('#goMA').onclick=()=>irVia('ma');
 const MED=k=>CFG.medidas.find(x=>x.k===k);
 function renderMA(){ const c=S.cur; if(!c) return; setTimeout(avisoBloq,0);
-  $('#maList').innerHTML=CFG.medidas.map(m=>{ const on=c.ma.includes(m.k); return `<div class="mar ${on?'on':''}" data-k="${m.k}" role="checkbox" aria-checked="${on}"><span class="cb">${on?'✓':''}</span><code>${m.c}</code><span>${esc(m.t)}</span></div>`; }).join(''); }
+  $('#maList').innerHTML=CFG.medidas.map(m=>{ const on=c.ma.includes(m.k); return `<div class="mar ${on?'on':''}" data-k="${m.k}" role="checkbox" aria-checked="${on}"><span class="cb">${on?'✓':''}</span><code>${m.c}</code><span>${esc(m.t)}</span>${on?`<div class="mar-doc"><b>Documentación necesaria:</b> ${esc(m.d)}</div>`:''}</div>`; }).join(''); }
+// documentación que tendrá que aportar, según las medidas pedidas
+function docsMA(){ const ks=[...new Set(S.lines.flatMap(l=>l.ma||[]))]; return CFG.medidas.filter(m=>ks.includes(m.k)); }
+function docsMAHTML(){ const L=docsMA(); return L.length?`<div class="docma"><h4>Documentación que tendrá que aportar</h4><ul>${L.map(m=>`<li><b>${m.c} ${esc(m.t)}:</b> ${esc(m.d)}</li>`).join('')}</ul></div>`:''; }
 $('#maList').addEventListener('click',e=>{ const r=e.target.closest('.mar'); if(!r||!S.cur) return; const k=r.dataset.k, i=S.cur.ma.indexOf(k); if(i<0 && r.classList.contains('blk')){ $('#lineErr').textContent='Esta medida ya está solicitada este año en alguna de las fincas marcadas.'; return; } if(i>=0) S.cur.ma.splice(i,1); else S.cur.ma.push(k); $('#lineErr').textContent=''; renderMA(); });
 /* ----- una actuación por recinto y año natural ----- */
 const ANYO=new Date().getFullYear();
@@ -961,7 +997,8 @@ function showCfg(scroll=true){
   ['acond','riego','mat'].forEach(k=>$('#o-'+k).classList.toggle('hidden',!c.on[k]));
   $$('.seg').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',c[sg.dataset.k]===b.dataset.v)));
   fillVar(); $('#var').value=c.var; fillPat(); $('#pat').value=c.pat;
-  $('#saveF').textContent = c.edit!=null ? 'Guardar cambios' : (multi ? `Guardar ${fs.length} fincas y añadir más` : 'Guardar y añadir otra finca');
+  $('#saveF').textContent = c.edit!=null ? 'Guardar cambios' : (esMA() ? 'Guardar y añadir más fincas con otras medidas' : 'Guardar y añadir más fincas');
+  $('#saveEnd').textContent = esMA() ? 'Guardar y terminar · ver resumen →' : 'Guardar y terminar · ver presupuesto →';
   if(esMA()){ c.ma=c.ma||[]; renderMA(); $('#selName').textContent = multi ? `${fs.length} fincas (mismas medidas para todas)` : `finca ${fs[0][0]} · ${fs[0][3]}`; }
   $('#cfg').classList.remove('hidden'); renderList(); calc(); avisoBloq();
   if(scroll) $('#cfg').scrollIntoView({behavior:'smooth',block:'start'});
@@ -1061,11 +1098,18 @@ function calc(){
   $('#lineLbl').textContent = ls.length>1 ? `Presupuesto orientativo de las ${ls.length} fincas seleccionadas` : 'Presupuesto orientativo de esta finca';
   $('#lineDet').textContent=parts.join(' · '); $('#lineTot').textContent=eur(r.tot);
   $('#lineErr').textContent='';
+  marcarMO();
 }
+// mano de obra sin elegir: se marca en rojo para que se vea qué falta
+function marcarMO(force){ const c=S.cur;
+  [['moR','riego'],['moM','mat']].forEach(([k,a])=>{ const sg=document.querySelector('.seg[data-k="'+k+'"]'); if(!sg) return; const falta=!!(c&&c.on[a]&&!c[k]);
+    sg.classList.toggle('falta',falta); const lb=sg.previousElementSibling; if(lb) lb.classList.toggle('lab-falta',falta);
+    let n=sg.nextElementSibling; if(!n||!n.classList.contains('mo-falta')){ n=document.createElement('div'); n.className='mo-falta'; n.textContent='Falta elegir quién pone la mano de obra.'; sg.after(n); }
+    n.classList.toggle('hidden',!falta); if(falta&&force) sg.scrollIntoView({behavior:'smooth',block:'center'}); }); }
 function commitLine(){
   if(!S.cur) return true;
   const ls=curLines(); const e=[...new Set(ls.flatMap(l=>lineErrors(l).map(m=>ls.length>1&&/superficie/.test(m)?`Finca ${S.socio.f[l.idx][0]}: ${m}`:m)))];
-  if(e.length){ $('#lineErr').textContent=e.join(' '); return false; }
+  if(e.length){ $('#lineErr').textContent=e.join(' '); marcarMO(true); return false; }
   if(S.cur.edit!=null) S.lines[S.cur.edit]=ls[0]; else S.lines.push(...ls);
   S.cur=null; $('#cfg').classList.add('hidden'); $('#q').value=''; renderList(); renderChips(); return true;
 }
@@ -1082,13 +1126,17 @@ $('#chips').onclick=e=>{
   else openLine(S.lines[+b.dataset.e], +b.dataset.e);
 };
 $('#back1').onclick=()=>step(1);
+const curTiene=()=>!!S.cur&&(esMA()? (S.cur.ma||[]).length>0 : (S.cur.on.acond||S.cur.on.riego||S.cur.on.mat));
+$('#saveEnd').onclick=()=>{ if(!curTiene()){ $('#lineErr').textContent=esMA()?'Marque al menos una medida medioambiental.':'Marque al menos una actuación.'; return; } if(commitLine()) $('#noMore').click(); };
 $('#noMore').onclick=()=>{
-  if(S.cur && (S.cur.on.acond||S.cur.on.riego||S.cur.on.mat)){ if(!commitLine()) return; }
+  if(curTiene()){ if(!commitLine()) return; }
   else if(S.cur){ closeCfg(); }
   if(!S.lines.length){ $('#lineErr').textContent=''; alertBox('Añada al menos una finca antes de continuar.'); return; }
   const ee=extErrors(); if(ee){ $('#extErr').textContent=ee; $('#extBox').scrollIntoView({behavior:'smooth',block:'center'}); return; }
   step(3);
 };
+$('#obsF').addEventListener('input',e=>{ $('#obsSol').value=e.target.value; });
+$('#obsSol').addEventListener('input',e=>{ $('#obsF').value=e.target.value; });
 function alertBox(t){ const d=document.createElement('div'); d.className='msg err'; d.textContent=t; $('.search').before(d); setTimeout(()=>d.remove(),3500); }
 
 /* ---------- paso 3 ---------- */
@@ -1174,6 +1222,7 @@ function renderResMA(){
   $('#tRes').innerHTML=`<thead><tr><th>Finca</th><th>Situación</th><th>Medidas medioambientales</th><th class="r">Sup. (ha)</th></tr></thead>
   <tbody>${S.lines.map((l,i)=>{const f=S.socio.f[l.idx];return `<tr><td style="min-width:150px"><b>${esc(f[0])}</b> · ${esc(f[3])}<br><button class="lnk" data-del="${i}">Eliminar finca</button></td><td>${esc(f[1])}<br><span class="note">${f[6]?'Partida '+esc(f[6])+' · ':''}${sig(f)}</span></td><td>${lineDescP(l)}</td><td class="r">${num(l.sup,4)}</td></tr>`}).join('')}</tbody>
   <tfoot><tr><td colspan="3">Total</td><td class="r">${num(S.lines.reduce((a,l)=>a+l.sup,0),4)}</td></tr></tfoot>`;
+  let dd=$('#docMA'); if(!dd){ dd=document.createElement('div'); dd.id='docMA'; $('#tRes').parentElement.after(dd); } dd.innerHTML=docsMAHTML();
   $('#desistTxt').textContent=`En caso de desistir de la ejecución de la acción solicitada se facturarán los pagos a cuenta que la cooperativa haya tenido que realizar y el ${num(CFG.gastosDesistimiento*100)} % del valor de la acción renunciada en concepto de gastos de gestión, con cargo a los gastos generales del Fondo Operativo del año en curso.`;
 }
 function renderRes(){
@@ -1236,7 +1285,7 @@ function payload(){
 function payload0(){
   const {rs,T}=totals();
   return { fechaEnvio:new Date().toISOString(), entidad:entidad(), dni:S.dni, nombre:S.socio.n, socio:S.socio.c,
-    telefono:$('#tel').value, email:$('#mail').value, domicilio:$('#dom').value, contactoActualizado:contactoCambiado().join(', '), tipo:$('#tipo').value, fecha:$('#fecha').value,
+    telefono:$('#tel').value, email:$('#mail').value, domicilio:$('#dom').value, contactoActualizado:contactoCambiado().join(', '), tipo:$('#tipo').value, fecha:hoyISO(),
     fincas:S.lines.map((l,i)=>{const f=S.socio.f[l.idx],r=rs[i];return {finca:f[0],termino:f[1],sigpac:f[2],variedadActual:f[3],sup:+r.sup.toFixed(4),
       acondicionamiento:l.on.acond?CFG.acond[l.acond].t:'',riego:l.on.riego?CFG.riego[l.riego].t+(l.moR?` · M.O. ${MO[l.moR]}`:''):'',variedadNueva:l.on.mat?l.var+(l.moM?` · M.O. ${MO[l.moM]}`:''):'',manoObraRiego:l.on.riego?l.moR:'',manoObraPlantacion:l.on.mat?l.moM:'',patron:l.on.mat?l.pat:'',
       marco:l.on.mat?`${l.mx}x${l.my}`:'',arboles:r.arb, recinto:l.total==='0'?'Parcial':'100 %', claves:clavesL(l).join('|'), supRecinto:+fha(f).toFixed(4), croquis:l.total==='0'&&l.croquis?{name:l.croquis.name,type:l.croquis.type,data:l.croquis.data}:null, partida:f[6]||'',eurAcond:+r.ac.toFixed(2),eurRiego:+r.ri.toFixed(2),eurMaterial:+(r.pl+r.li).toFixed(2),eurTotal:+r.tot.toFixed(2)}}),
@@ -1245,7 +1294,7 @@ function payload0(){
     inversion:+T.tot.toFixed(2), ayuda:+T.sub.toFixed(2), aportacion:+T.apo.toFixed(2), financiacion:T.fin?'SI':'NO', intereses:+T.int.toFixed(2) };
 }
 function docHTMLMA(){
-  const fecha=$('#fecha').value? new Date($('#fecha').value).toLocaleDateString('es-ES'):'';
+  const fecha=hoyES();
   const obs=$('#obsSol').value.trim();
   return `
   <div class="hd"><div><img src="${CFG.logo}" style="height:52px;margin-bottom:4px"><br><small style="letter-spacing:1px;text-transform:uppercase;font-weight:700;color:#1f5a43">${esc(CFG.cooperativa)} · CIF ${esc(CFG.cif)}</small><h1>Solicitud de medidas medioambientales</h1><small>Programa Operativo · Anualidad ${CFG.anualidad} · A.i Mejora o mantenimiento de la calidad del suelo</small></div><div><b>${esc($('#tipo').value)}</b><br><small>Fecha: ${fecha}</small></div></div>
@@ -1257,6 +1306,7 @@ function docHTMLMA(){
   <table><thead><tr><th>Nº finca</th><th>Término / SIGPAC</th><th>Variedad</th><th>Medidas medioambientales solicitadas</th><th class="r">Sup. (ha)</th></tr></thead>
   <tbody>${S.lines.map(l=>{const f=S.socio.f[l.idx];return `<tr><td>${esc(f[0])}</td><td>${esc(f[1])}<br>${f[6]?esc(f[6])+' · ':''}${sig(f)}</td><td>${esc(f[3])}</td><td>${lineDescP(l)}</td><td class="r">${num(l.sup,4)}</td></tr>`}).join('')}</tbody>
   <tfoot><tr><td colspan="4">TOTAL</td><td class="r">${num(S.lines.reduce((a,l)=>a+l.sup,0),4)}</td></tr></tfoot></table>
+  ${docsMA().length?`<div class="box"><b>Documentación que tendrá que aportar</b><br>${docsMA().map(m=>`${m.c} ${esc(m.t)}: ${esc(m.d)}`).join('<br>')}</div>`:''}
   <div class="box"><b>Ejecución prevista: ${mesPrevisto()}</b> (mes siguiente a la tramitación de la solicitud). Antes de ejecutar cualquier medida, el socio la coordinará con los técnicos de la cooperativa, que comunicarán previamente la fecha de ejecución a la Administración.</div>
   <div class="legal">${obs?`<h4>Observaciones del socio</h4>${esc(obs)}`:''}
     <h4>Desistimiento</h4>${esc($('#desistTxt').textContent)}
@@ -1267,7 +1317,7 @@ function docHTMLMA(){
 }
 function docHTML(){
   if(esMA()) return docHTMLMA();
-  const {rs,T}=totals(); const fecha=$('#fecha').value? new Date($('#fecha').value).toLocaleDateString('es-ES'):'';
+  const {rs,T}=totals(); const fecha=hoyES();
   return `
   <div class="hd"><div>${CFG.logo?`<img src="${CFG.logo}" style="height:52px;margin-bottom:4px"><br>`:''}<small style="letter-spacing:1px;text-transform:uppercase;font-weight:700;color:#1f5a43">${esc(CFG.cooperativa)} · CIF ${esc(CFG.cif)}</small><h1>Solicitud de ayudas para transformación varietal e inversiones individuales</h1><small>Programa Operativo · Anualidad ${CFG.anualidad}</small></div><div><b>${esc($('#tipo').value)}</b><br><small>Fecha: ${fecha}</small></div></div>
   <div class="box"><div class="row">
@@ -1328,7 +1378,7 @@ $('#dlPdf').onclick=()=>{
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([u],{type:'application/pdf'})); a.download=`Solicitud_${S.id}_${S.dni}.pdf`;
   document.body.appendChild(a); a.click(); a.remove();
 };
-$('#otra').onclick=()=>{ S.enviada=false; S.lines=[]; S.cur=null; S.ext={on:'0',it:{},obs:''}; S.pdf=null; $('#obsSol').value=''; $('#acepto').checked=false; $('#pdf').disabled=true; $('#pdf').textContent='Finalizar y enviar solicitud'; $('#envMsg').innerHTML=''; $('#cfg').classList.add('hidden'); step(1); window.scrollTo({top:0}); };
+$('#otra').onclick=()=>{ S.enviada=false; S.lines=[]; S.cur=null; S.ext={on:'0',it:{},obs:''}; S.pdf=null; $('#obsSol').value=''; $('#obsF').value=''; $('#acepto').checked=false; $('#pdf').disabled=true; $('#pdf').textContent='Finalizar y enviar solicitud'; $('#envMsg').innerHTML=''; $('#cfg').classList.add('hidden'); step(1); window.scrollTo({top:0}); };
 $('#nueva').onclick=()=>{ window.location.reload(); };
 
 window.addEventListener('beforeunload',e=>{ if(!S.enviada && (S.lines.length || S.cur)){ e.preventDefault(); e.returnValue=''; } });
