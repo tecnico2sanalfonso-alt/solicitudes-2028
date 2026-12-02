@@ -423,6 +423,25 @@ input.fija{background:#f1f3f2!important;color:#17201b;font-weight:600;cursor:not
 .cfgbox .actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .cfgbox .actions .btn{margin:0!important}
 @media (max-width:640px){ .cfgbox .actions{flex-wrap:wrap} .cfgbox .actions .btn{flex:1 1 100%} }
+
+/* v3 · adjuntar documentación de las medidas */
+.docup:empty{display:none}
+.docup{margin:20px 0 0;border:2px solid var(--green,#1f5a43);border-radius:8px;padding:16px 18px;background:#f6faf7}
+.docup h3{margin:0 0 6px;font-size:17px;color:var(--green,#1f5a43);display:flex;align-items:center;gap:10px}
+.du-ic{width:30px;height:30px;border-radius:50%;background:var(--green,#1f5a43);color:#fff;display:grid;place-items:center;font-weight:900}
+.du-row{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff;border:1px solid var(--line,#dde3df);border-left:0;border-radius:6px;padding:12px 14px;margin-top:8px}
+.du-row.ok{border-color:#9fc7b0}
+.du-tx{flex:1;min-width:220px}
+.du-tx b{display:block;font-size:14.5px}
+.du-tx>span{display:block;font-size:13.5px;color:#5b655f;margin-top:2px}
+.du-tx em{display:block;font-size:13px;color:#a24a0e;font-style:normal;font-weight:700;margin-top:4px}
+.du-tx ul{margin:6px 0 0;padding-left:18px;font-size:13.5px}
+.du-btn{display:inline-flex;align-items:center;gap:6px;cursor:pointer;background:var(--green,#1f5a43);color:#fff;border-radius:6px;padding:9px 16px;font-weight:700;font-size:14px}
+.du-btn:hover{filter:brightness(1.08)}
+.du-msg{margin:8px 0 0;color:#b3261e;font-weight:600;font-size:13.5px}
+.du-msg:empty{display:none}
+.adj{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;border-radius:4px;padding:1px 7px}
+.adj.ok{background:#1f5a43;color:#fff}.adj.pend{background:#fdf5e6;color:#8a5300}
 </style>
 </head>
 <body>
@@ -628,6 +647,7 @@ input.fija{background:#f1f3f2!important;color:#17201b;font-weight:600;cursor:not
       </div>
     </div>
 
+    <div class="docup mo" id="docUp"></div>
     <div class="actions" style="border-top:1px solid var(--line);padding-top:18px">
       <button class="btn ghost" id="back1">Volver</button>
       <button class="btn pri" id="noMore">No más fincas · <span class="uo">Ver presupuesto</span><span class="mo">Ver resumen</span></button>
@@ -793,7 +813,7 @@ async function buscar(){
   catch(err){ m.innerHTML='<div class="msg err">No se ha podido consultar el registro. Compruebe la conexión e inténtelo de nuevo.</div>'; return; }
   finally{ $('#bDni').disabled=false; $('#bDni').textContent='Buscar'; }
   if(!s){ m.innerHTML='<div class="msg err">No encontramos ese DNI/NIF entre los socios con fincas registradas. Compruébelo o llame a Miguel Traver (663 816 140).</div>'; $('#s1b').classList.add('hidden'); return; }
-  if(S.dni!==d){ S.lines=[]; S.cur=null; S.ext={on:'0',it:{},obs:''}; S.socio=s; fillFilters(); }
+  if(S.dni!==d){ S.lines=[]; S.cur=null; S.docs={}; S.ext={on:'0',it:{},obs:''}; S.socio=s; fillFilters(); }
   S.dni=d; S.socio=s; S.usados=s.usados||{}; S.sols=null; $('#delBox').classList.add('hidden'); m.innerHTML='';
   $('#nom').textContent=s.n; $('#ncod').textContent=s.c; $('#nrec').textContent=s.f.length;
   $('#nsup').textContent=num(s.f.reduce((a,f)=>a+f[4],0)/10000,4)+' ha';
@@ -885,7 +905,7 @@ const mesPrevisto=()=>{ const d=new Date(); const m=new Date(d.getFullYear(), d.
 $$('.mesPrev').forEach(e=>e.textContent=mesPrevisto());
 const esMA=()=>S.modo==='ma';
 function setModo(m){
-  if(S.modo!==m){ S.lines=[]; S.cur=null; S.ext={on:'0',it:{},obs:''}; $('#cfg').classList.add('hidden'); }
+  if(S.modo!==m){ S.lines=[]; S.cur=null; S.docs={}; S.ext={on:'0',it:{},obs:''}; $('#cfg').classList.add('hidden'); }
   S.modo=m; document.body.classList.toggle('ma',m==='ma');
 }
 function irVia(m){ const e=contactoErr(); if(e){ $('#dniMsg').innerHTML=`<div class="msg err">${e}</div>`; const f=/correo/.test(e)?'#mail':'#tel'; $(f).readOnly=false; $(f).scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(()=>$(f).focus(),300); $('#h-'+f.slice(1)).innerHTML=`<b style="color:var(--red)">${e}</b>`; return; }
@@ -929,11 +949,12 @@ $('#delBox').addEventListener('click',async e=>{
 $('#goUnica').onclick=()=>irVia('unica');
 $('#goMA').onclick=()=>irVia('ma');
 const MED=k=>CFG.medidas.find(x=>x.k===k);
-function renderMA(){ const c=S.cur; if(!c) return; setTimeout(avisoBloq,0);
+function renderMA(){ const c=S.cur; if(!c) return; setTimeout(avisoBloq,0); setTimeout(renderDocUp,0);
   $('#maList').innerHTML=CFG.medidas.map(m=>{ const on=c.ma.includes(m.k); return `<div class="mar ${on?'on':''}" data-k="${m.k}" role="checkbox" aria-checked="${on}"><span class="cb">${on?'✓':''}</span><code>${m.c}</code><span>${esc(m.t)}</span>${on?`<div class="mar-doc"><b>Documentación necesaria:</b> ${esc(m.d)}</div>`:''}</div>`; }).join(''); }
 // documentación que tendrá que aportar, según las medidas pedidas
 function docsMA(){ const ks=[...new Set(S.lines.flatMap(l=>l.ma||[]))]; return CFG.medidas.filter(m=>ks.includes(m.k)); }
-function docsMAHTML(){ const L=docsMA(); return L.length?`<div class="docma"><h4>Documentación que tendrá que aportar</h4><ul>${L.map(m=>`<li><b>${m.c} ${esc(m.t)}:</b> ${esc(m.d)}</li>`).join('')}</ul></div>`:''; }
+const adjTxt=k=>{ const n=(S.docs[k]||[]).length; return n? n+' archivo'+(n>1?'s':'')+' adjunto'+(n>1?'s':'') : 'pendiente de entregar'; };
+function docsMAHTML(){ const L=docsMA(); return L.length?`<div class="docma"><h4>Documentación de las medidas</h4><ul>${L.map(m=>`<li><b>${m.c} ${esc(m.t)}:</b> ${esc(m.d)}${necesitaDoc(m)?` <span class="adj ${(S.docs[m.k]||[]).length?'ok':'pend'}">${adjTxt(m.k)}</span>`:''}</li>`).join('')}</ul></div>`:''; }
 $('#maList').addEventListener('click',e=>{ const r=e.target.closest('.mar'); if(!r||!S.cur) return; const k=r.dataset.k, i=S.cur.ma.indexOf(k); if(i<0 && r.classList.contains('blk')){ $('#lineErr').textContent='Esta medida ya está solicitada este año en alguna de las fincas marcadas.'; return; } if(i>=0) S.cur.ma.splice(i,1); else S.cur.ma.push(k); $('#lineErr').textContent=''; renderMA(); });
 /* ----- una actuación por recinto y año natural ----- */
 const ANYO=new Date().getFullYear();
@@ -1014,6 +1035,33 @@ $$('.seg').forEach(sg=>sg.onclick=e=>{
   const b=e.target.closest('button'); if(!b) return;
   sg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); S.cur[sg.dataset.k]=b.dataset.v; calc();
 });
+/* ----- documentación de las medidas medioambientales (facturas, fotos, fichas) -----
+   Los archivos se envían tal cual (sin reducir) para no perder la geolocalización de las fotos de NoteCam. */
+S.docs={};
+const DOC_MAX=8*1024*1024, DOC_TOT=25*1024*1024;
+const necesitaDoc=m=>m&&!/^No necesita/.test(m.d);
+function medidasPedidas(){ const ks=new Set(S.lines.flatMap(l=>l.ma||[])); if(S.cur&&esMA()) (S.cur.ma||[]).forEach(k=>ks.add(k)); return CFG.medidas.filter(m=>ks.has(m.k)); }
+const docsTam=()=>Object.values(S.docs).flat().reduce((a,f)=>a+f.size,0);
+function renderDocUp(){ const box=$('#docUp'); if(!box) return; if(!esMA()){ box.innerHTML=''; return; }
+  const L=medidasPedidas().filter(necesitaDoc);
+  Object.keys(S.docs).forEach(k=>{ if(!L.some(m=>m.k===k)&&!(S.docs[k]||[]).length) delete S.docs[k]; });
+  if(!L.length){ box.innerHTML=''; return; }
+  box.innerHTML=`<h3><span class="du-ic" aria-hidden="true">↑</span>Adjuntar documentación de las medidas</h3>
+    <p class="note" style="margin:0 0 10px">Suba aquí las facturas, fotos o fichas que pide cada medida. Puede adjuntar varios archivos (fotos o PDF, hasta 8 MB cada uno). Las fotos se envían tal cual, sin perder la geolocalización. Si todavía no los tiene, puede enviar la solicitud y entregarlos después a Miguel Traver (663 816 140).</p>`+
+    L.map(m=>{ const fs=S.docs[m.k]||[]; return `<div class="du-row${fs.length?' ok':''}"><div class="du-tx"><b>${m.c} ${esc(m.t)}</b><span>${esc(m.d)}</span>
+      ${fs.length?`<ul>${fs.map((f,i)=>`<li>${f.type==='application/pdf'?'PDF':'Foto'} · ${esc(f.name)} <span class="note">(${num(f.size/1024)} KB)</span> <button type="button" class="lnk" data-dq="${m.k}|${i}">Quitar</button></li>`).join('')}</ul>`:'<em>Sin archivos adjuntos</em>'}</div>
+      <label class="btn du-btn"><input type="file" multiple accept="image/*,application/pdf" data-du="${m.k}" hidden>${fs.length?'Añadir más archivos':'Adjuntar archivos'}</label></div>`; }).join('')+
+    `<p class="du-msg" id="duMsg"></p>`;
+  $$('[data-du]').forEach(inp=>inp.onchange=async e=>{ const k=inp.dataset.du, fl=[...e.target.files]; e.target.value=''; const msg=[];
+    for(const f of fl){
+      if(!(f.type==='application/pdf'||f.type.startsWith('image/'))){ msg.push(`${f.name}: formato no admitido (solo fotos o PDF).`); continue; }
+      if(f.size>DOC_MAX){ msg.push(`${f.name}: supera 8 MB.`); continue; }
+      if(docsTam()+f.size>DOC_TOT){ msg.push(`${f.name}: se supera el máximo de 25 MB entre todos los archivos.`); continue; }
+      try{ const url=await leerArchivo(f); (S.docs[k]=S.docs[k]||[]).push({name:f.name,type:f.type||'application/octet-stream',data:url.split(',')[1],size:f.size}); }catch(err){ msg.push(`${f.name}: no se ha podido leer.`); }
+    }
+    renderDocUp(); if(msg.length) $('#duMsg').textContent=msg.join(' '); });
+  $$('[data-dq]').forEach(b=>b.onclick=()=>{ const [k,i]=b.dataset.dq.split('|'); S.docs[k].splice(+i,1); renderDocUp(); });
+}
 /* croquis: imagen (se reduce a 1800 px, JPEG) o PDF de hasta 8 MB */
 function croqInfo(){
   const c=S.cur&&S.cur.croquis;
@@ -1115,7 +1163,7 @@ function commitLine(){
 }
 $('#saveF').onclick=()=>{ if(commitLine()) $('#q').focus(); };
 $('#cancelF').onclick=closeCfg;
-function renderChips(){ setTimeout(renderExtras,0);
+function renderChips(){ setTimeout(renderExtras,0); setTimeout(renderDocUp,0);
   $('#chipsHd').classList.toggle('hidden',!S.lines.length);
   $('#chips').innerHTML = S.lines.map((l,i)=>{const f=S.socio.f[l.idx];return `<div class="chip"><span><b style="text-align:left">${esc(f[0])}</b></span><span class="ad">${esc(f[3])} · ${esc(lineDesc(l))}</span><b>${l.tipo==='ma'?l.ma.length+' medida'+(l.ma.length>1?'s':''):eur(lineCost(l).tot)}</b><span class="bt"><button data-e="${i}">Editar</button><button class="del" data-d="${i}">Eliminar</button></span></div>`}).join('');
   $('#addedTot').textContent = S.lines.length ? `${S.lines.length} finca${S.lines.length>1?'s':''}${esMA()?' · '+num(S.lines.reduce((a,l)=>a+l.sup,0),4)+' ha':' · '+eur(S.lines.reduce((a,l)=>a+lineCost(l).tot,0))}` : '';
@@ -1267,6 +1315,11 @@ function payload(){
       acondicionamiento:'MEDIDAS MEDIOAMBIENTALES: '+l.ma.map(k=>MED(k).c+' '+MED(k).t).join('; ')+' · Ejecución prevista: '+mesPrevisto(),
       riego:'',variedadNueva:'',patron:'',marco:'',arboles:'',croquis:null,eurAcond:0,eurRiego:0,eurMaterial:0,eurTotal:0};});
     P.medidas=S.lines.map(l=>({finca:S.socio.f[l.idx][0], sup:l.sup, medidas:l.ma.map(k=>MED(k).c+' '+MED(k).t)}));
+    P.adjuntos=[];
+    Object.keys(S.docs).forEach(k=>{ const m=MED(k); (S.docs[k]||[]).forEach((f,i)=>{ const nom=`DOC_${m.c.replace(/\./g,'')}_${String(i+1).padStart(2,'0')}_${f.name}`;
+      P.adjuntos.push({medida:m.c+' '+m.t, archivo:nom, tipo:f.type, kb:Math.round(f.size/1024)});
+      P.fincas.push({finca:'Documentación', termino:'', sigpac:'', variedadActual:'', sup:'', supRecinto:'', recinto:'Documentación '+m.c, partida:'',
+        acondicionamiento:'DOCUMENTACIÓN '+m.c+' '+m.t+': '+f.name, riego:'', variedadNueva:'', patron:'', marco:'', arboles:'', croquis:{name:nom,type:f.type,data:f.data}, eurAcond:0, eurRiego:0, eurMaterial:0, eurTotal:0}); }); });
     P.elementos=[]; P.inversion=0; P.ayuda=0; P.aportacion=0; P.financiacion='NO'; P.intereses=0; P.cuotas=[];
     P.acondicionamientoTotal=0; P.riegoTotal=0; P.materialTotal=0;
     if(P.observaciones) P.fincas.push({finca:'Observaciones', termino:'', sigpac:'', variedadActual:'', sup:'', supRecinto:'', recinto:'Observaciones de la solicitud', partida:'',
@@ -1306,7 +1359,7 @@ function docHTMLMA(){
   <table><thead><tr><th>Nº finca</th><th>Término / SIGPAC</th><th>Variedad</th><th>Medidas medioambientales solicitadas</th><th class="r">Sup. (ha)</th></tr></thead>
   <tbody>${S.lines.map(l=>{const f=S.socio.f[l.idx];return `<tr><td>${esc(f[0])}</td><td>${esc(f[1])}<br>${f[6]?esc(f[6])+' · ':''}${sig(f)}</td><td>${esc(f[3])}</td><td>${lineDescP(l)}</td><td class="r">${num(l.sup,4)}</td></tr>`}).join('')}</tbody>
   <tfoot><tr><td colspan="4">TOTAL</td><td class="r">${num(S.lines.reduce((a,l)=>a+l.sup,0),4)}</td></tr></tfoot></table>
-  ${docsMA().length?`<div class="box"><b>Documentación que tendrá que aportar</b><br>${docsMA().map(m=>`${m.c} ${esc(m.t)}: ${esc(m.d)}`).join('<br>')}</div>`:''}
+  ${docsMA().length?`<div class="box"><b>Documentación que tendrá que aportar</b><br>${docsMA().map(m=>`${m.c} ${esc(m.t)}: ${esc(m.d)}${necesitaDoc(m)?' <b>('+adjTxt(m.k)+(S.docs[m.k]||[]).map(f=>'').join('')+')</b>'+((S.docs[m.k]||[]).length?': '+S.docs[m.k].map(f=>esc(f.name)).join(', '):''):''}`).join('<br>')}</div>`:''}
   <div class="box"><b>Ejecución prevista: ${mesPrevisto()}</b> (mes siguiente a la tramitación de la solicitud). Antes de ejecutar cualquier medida, el socio la coordinará con los técnicos de la cooperativa, que comunicarán previamente la fecha de ejecución a la Administración.</div>
   <div class="legal">${obs?`<h4>Observaciones del socio</h4>${esc(obs)}`:''}
     <h4>Desistimiento</h4>${esc($('#desistTxt').textContent)}
@@ -1378,7 +1431,7 @@ $('#dlPdf').onclick=()=>{
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([u],{type:'application/pdf'})); a.download=`Solicitud_${S.id}_${S.dni}.pdf`;
   document.body.appendChild(a); a.click(); a.remove();
 };
-$('#otra').onclick=()=>{ S.enviada=false; S.lines=[]; S.cur=null; S.ext={on:'0',it:{},obs:''}; S.pdf=null; $('#obsSol').value=''; $('#obsF').value=''; $('#acepto').checked=false; $('#pdf').disabled=true; $('#pdf').textContent='Finalizar y enviar solicitud'; $('#envMsg').innerHTML=''; $('#cfg').classList.add('hidden'); step(1); window.scrollTo({top:0}); };
+$('#otra').onclick=()=>{ S.enviada=false; S.lines=[]; S.cur=null; S.docs={}; S.ext={on:'0',it:{},obs:''}; S.pdf=null; $('#obsSol').value=''; $('#obsF').value=''; $('#acepto').checked=false; $('#pdf').disabled=true; $('#pdf').textContent='Finalizar y enviar solicitud'; $('#envMsg').innerHTML=''; $('#cfg').classList.add('hidden'); step(1); window.scrollTo({top:0}); };
 $('#nueva').onclick=()=>{ window.location.reload(); };
 
 window.addEventListener('beforeunload',e=>{ if(!S.enviada && (S.lines.length || S.cur)){ e.preventDefault(); e.returnValue=''; } });
